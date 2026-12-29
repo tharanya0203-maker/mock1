@@ -1,0 +1,30 @@
+package com.foodprep.app.ui.screens.dashboard
+
+import com.foodprep.app.domain.model.FoodItem
+import com.foodprep.app.domain.model.HouseholdProfile
+import com.foodprep.app.domain.model.ReadinessSummary
+
+data class DashboardUiState(
+    val profile: HouseholdProfile = HouseholdProfile(),
+    val summary: ReadinessSummary = ReadinessSummary(
+        overallScore = 0,
+        readinessLevel = "Building",
+        foodCoveragePercent = 0,
+        waterCoveragePercent = 0,
+        checklistCoveragePercent = 0,
+        totalCaloriesStored = 0,
+        targetCaloriesTotal = 1,
+        foodDaysCovered = 0.0,
+        totalWaterLitersStored = 0.0,
+        targetWaterLitersTotal = 1.0,
+        waterDaysCovered = 0.0,
+        expiredItemsCount = 0,
+        expiringSoonCount = 0,
+        waterNeedsRotationCount = 0,
+        completedChecklistCount = 0,
+        totalChecklistCount = 0,
+        priorityAlerts = emptyList()
+    ),
+    val rotationQueue: List<FoodItem> = emptyList(),
+    val isLoading: Boolean = true
+)
