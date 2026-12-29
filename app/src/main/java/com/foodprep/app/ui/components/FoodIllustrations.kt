@@ -1,12 +1,16 @@
 package com.foodprep.app.ui.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import com.foodprep.app.R
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Inventory2
@@ -54,6 +58,32 @@ import com.foodprep.app.ui.theme.Water100
 import com.foodprep.app.ui.theme.Water500
 import com.foodprep.app.ui.theme.Water700
 import com.foodprep.app.ui.theme.White
+
+/**
+ * Signature FoodPrep brand logo: dark green & half-white split emblem
+ * incorporating a meal-prep bowl, fresh herb leaf, chef blade silhouette, and prep board.
+ */
+@Composable
+fun FoodPrepLogo(
+    modifier: Modifier = Modifier,
+    size: Dp = 46.dp
+) {
+    val shape = RoundedCornerShape(size * 0.28f)
+    Box(
+        modifier = modifier
+            .size(size)
+            .clip(shape)
+            .border(1.dp, Color(0xFF143B2A).copy(alpha = 0.22f), shape),
+        contentAlignment = Alignment.Center
+    ) {
+        Image(
+            painter = painterResource(id = R.drawable.foodprep_logo),
+            contentDescription = "FoodPrep logo",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+    }
+}
 
 /**
  * Decorative, layered emergency pantry shelf illustration drawn purely with Compose Canvas.

@@ -3,7 +3,12 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Deep dark forest green full background -->
     <path
-        android:fillColor="#1B4D36"
+        android:fillColor="#143B2A"
         android:pathData="M0,0h108v108h-108z" />
+    <!-- Diagonal half-white split panel (subtle warm off-white) -->
+    <path
+        android:fillColor="#FBF9F4"
+        android:pathData="M54,0 L108,0 L108,108 L54,108 Z" />
 </vector>

@@ -30,7 +30,6 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
 import androidx.compose.material.icons.rounded.Calculate
 import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.LocalFireDepartment
-import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material3.Button
@@ -56,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import com.foodprep.app.domain.model.ExpiryStatus
 import com.foodprep.app.domain.model.FoodItem
 import com.foodprep.app.ui.components.FoodCategoryIllustration
+import com.foodprep.app.ui.components.FoodPrepLogo
 import com.foodprep.app.ui.components.HeroPantryIllustration
 import com.foodprep.app.ui.components.MaxContentWidth
 import com.foodprep.app.ui.components.MetricProgressCard
@@ -120,22 +120,7 @@ fun DashboardScreen(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(44.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(
-                                    Brush.linearGradient(listOf(Forest800, Fresh600))
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Shield,
-                                contentDescription = null,
-                                tint = White,
-                                modifier = Modifier.size(24.dp)
-                            )
-                        }
+                        FoodPrepLogo(size = 46.dp)
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
                             Text(
