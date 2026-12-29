@@ -1,8 +1,15 @@
 package com.foodprep.app.ui.screens.pantry
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -13,6 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -27,7 +35,6 @@ import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -37,12 +44,16 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -58,6 +69,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.foodprep.app.domain.model.ExpiryStatus
 import com.foodprep.app.domain.model.FoodCategory
@@ -65,15 +77,21 @@ import com.foodprep.app.domain.model.FoodItem
 import com.foodprep.app.domain.model.StorageLocation
 import com.foodprep.app.domain.model.WaterContainerType
 import com.foodprep.app.domain.model.WaterSupply
+import com.foodprep.app.ui.components.FoodCategoryIllustration
+import com.foodprep.app.ui.components.MaxContentWidth
 import com.foodprep.app.ui.components.StatusBadge
+import com.foodprep.app.ui.components.WaterReserveIllustration
 import com.foodprep.app.ui.theme.Amber100
 import com.foodprep.app.ui.theme.Amber700
-import com.foodprep.app.ui.theme.Crimson100
-import com.foodprep.app.ui.theme.Crimson700
-import com.foodprep.app.ui.theme.Forest100
-import com.foodprep.app.ui.theme.Forest700
+import com.foodprep.app.ui.theme.Cream100
+import com.foodprep.app.ui.theme.Forest800
+import com.foodprep.app.ui.theme.Fresh100
+import com.foodprep.app.ui.theme.Fresh600
+import com.foodprep.app.ui.theme.Terracotta100
+import com.foodprep.app.ui.theme.Terracotta700
 import com.foodprep.app.ui.theme.Water100
 import com.foodprep.app.ui.theme.Water700
+import com.foodprep.app.ui.theme.White
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.util.Locale
@@ -114,8 +132,9 @@ fun PantryScreen(
                         showWaterDialog = true
                     }
                 },
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
+                shape = RoundedCornerShape(18.dp),
+                containerColor = Forest800,
+                contentColor = White
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Add,
@@ -124,165 +143,188 @@ fun PantryScreen(
             }
         }
     ) { innerPadding ->
-        Column(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp)
+                .background(MaterialTheme.colorScheme.background),
+            contentAlignment = Alignment.TopCenter
         ) {
-            Spacer(modifier = Modifier.height(16.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+            val hPad = if (maxWidth < 360.dp) 12.dp else 16.dp
+
+            Column(
+                modifier = Modifier
+                    .widthIn(max = MaxContentWidth)
+                    .fillMaxSize()
+                    .padding(horizontal = hPad)
             ) {
-                Column {
-                    Text(
-                        text = "Emergency Pantry",
-                        style = MaterialTheme.typography.headlineSmall
-                    )
-                    Text(
-                        text = if (uiState.activeTab == PantryTab.FOOD) {
-                            "${uiState.allFoodItems.size} items • ${nf.format(uiState.totalCalories)} kcal stored"
-                        } else {
-                            "${uiState.waterSupplies.size} reserves • ${String.format(Locale.US, "%.1f", uiState.totalWaterLiters)} L stored"
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                PantryTab.entries.forEachIndexed { index, tab ->
-                    SegmentedButton(
-                        selected = uiState.activeTab == tab,
-                        onClick = { onSelectTab(tab) },
-                        shape = SegmentedButtonDefaults.itemShape(
-                            index = index,
-                            count = PantryTab.entries.size
-                        )
-                    ) {
-                        Text(tab.label)
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            if (uiState.activeTab == PantryTab.FOOD) {
-                OutlinedTextField(
-                    value = uiState.searchQuery,
-                    onValueChange = onSearchChange,
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("Search food, location, notes...") },
-                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-                    trailingIcon = {
-                        if (uiState.searchQuery.isNotEmpty()) {
-                            IconButton(onClick = { onSearchChange("") }) {
-                                Icon(Icons.Rounded.Close, contentDescription = "Clear search")
-                            }
-                        }
-                    },
-                    singleLine = true,
-                    shape = RoundedCornerShape(14.dp)
-                )
-
-                Spacer(modifier = Modifier.height(10.dp))
-
+                Spacer(modifier = Modifier.height(16.dp))
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    FilterChip(
-                        selected = uiState.selectedCategory == null,
-                        onClick = { onSelectCategory(null) },
-                        label = { Text("All") }
-                    )
-                    FoodCategory.entries.forEach { category ->
-                        FilterChip(
-                            selected = uiState.selectedCategory == category,
-                            onClick = {
-                                onSelectCategory(if (uiState.selectedCategory == category) null else category)
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Emergency Pantry",
+                            style = MaterialTheme.typography.headlineSmall
+                        )
+                        Text(
+                            text = if (uiState.activeTab == PantryTab.FOOD) {
+                                "${uiState.allFoodItems.size} items • ${nf.format(uiState.totalCalories)} kcal stored"
+                            } else {
+                                "${uiState.waterSupplies.size} reserves • ${String.format(Locale.US, "%.1f", uiState.totalWaterLiters)} L stored"
                             },
-                            label = { Text(category.label) }
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
-                LazyColumn(
-                    modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(bottom = 84.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    if (uiState.filteredFoodItems.isEmpty()) {
-                        item {
-                            Card(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(18.dp),
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                            ) {
-                                Text(
-                                    text = "No matching food items. Tap + to add emergency food stock.",
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(20.dp)
-                                )
-                            }
-                        }
-                    } else {
-                        items(uiState.filteredFoodItems, key = { it.id }) { item ->
-                            FoodInventoryCard(
-                                item = item,
-                                onDecrement = { onAdjustFoodQty(item.id, -1.0) },
-                                onIncrement = { onAdjustFoodQty(item.id, 1.0) },
-                                onEdit = {
-                                    editingFood = item
-                                    showFoodDialog = true
-                                },
-                                onDelete = { onDeleteFood(item.id) }
+                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    PantryTab.entries.forEachIndexed { index, tab ->
+                        SegmentedButton(
+                            selected = uiState.activeTab == tab,
+                            onClick = { onSelectTab(tab) },
+                            shape = SegmentedButtonDefaults.itemShape(
+                                index = index,
+                                count = PantryTab.entries.size
+                            ),
+                            colors = SegmentedButtonDefaults.colors(
+                                activeContainerColor = Forest800,
+                                activeContentColor = White,
+                                inactiveContainerColor = MaterialTheme.colorScheme.surface,
+                                inactiveContentColor = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                        ) {
+                            Text(tab.label)
                         }
                     }
                 }
-            } else {
-                LazyColumn(
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                AnimatedContent(
+                    targetState = uiState.activeTab,
+                    transitionSpec = { fadeIn() togetherWith fadeOut() },
                     modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(bottom = 84.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    if (uiState.waterSupplies.isEmpty()) {
-                        item {
-                            Card(
+                    label = "pantryTabContent"
+                ) { activeTab ->
+                    if (activeTab == PantryTab.FOOD) {
+                        Column(modifier = Modifier.fillMaxSize()) {
+                            OutlinedTextField(
+                                value = uiState.searchQuery,
+                                onValueChange = onSearchChange,
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(18.dp),
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                            ) {
-                                Text(
-                                    text = "No water reserves logged yet. Tap + to track jugs, bottles, or drums.",
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(20.dp)
+                                placeholder = { Text("Search food, location, notes...") },
+                                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                                trailingIcon = {
+                                    if (uiState.searchQuery.isNotEmpty()) {
+                                        IconButton(onClick = { onSearchChange("") }) {
+                                            Icon(Icons.Rounded.Close, contentDescription = "Clear search")
+                                        }
+                                    }
+                                },
+                                singleLine = true,
+                                shape = RoundedCornerShape(16.dp),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                                    focusedBorderColor = Fresh600,
+                                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                                 )
+                            )
+
+                            Spacer(modifier = Modifier.height(10.dp))
+
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                FilterChip(
+                                    selected = uiState.selectedCategory == null,
+                                    onClick = { onSelectCategory(null) },
+                                    label = { Text("All") },
+                                    shape = RoundedCornerShape(999.dp),
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = Fresh100,
+                                        selectedLabelColor = Forest800
+                                    )
+                                )
+                                FoodCategory.entries.forEach { category ->
+                                    FilterChip(
+                                        selected = uiState.selectedCategory == category,
+                                        onClick = {
+                                            onSelectCategory(if (uiState.selectedCategory == category) null else category)
+                                        },
+                                        label = { Text(category.label) },
+                                        shape = RoundedCornerShape(999.dp),
+                                        colors = FilterChipDefaults.filterChipColors(
+                                            selectedContainerColor = Fresh100,
+                                            selectedLabelColor = Forest800
+                                        )
+                                    )
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(10.dp))
+
+                            LazyColumn(
+                                modifier = Modifier.weight(1f),
+                                contentPadding = PaddingValues(bottom = 84.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                if (uiState.filteredFoodItems.isEmpty()) {
+                                    item {
+                                        EmptyPantryCard(
+                                            message = "No matching food items yet. Tap + to add emergency food stock."
+                                        )
+                                    }
+                                } else {
+                                    items(uiState.filteredFoodItems, key = { it.id }) { item ->
+                                        FoodInventoryCard(
+                                            item = item,
+                                            onDecrement = { onAdjustFoodQty(item.id, -1.0) },
+                                            onIncrement = { onAdjustFoodQty(item.id, 1.0) },
+                                            onEdit = {
+                                                editingFood = item
+                                                showFoodDialog = true
+                                            },
+                                            onDelete = { onDeleteFood(item.id) }
+                                        )
+                                    }
+                                }
                             }
                         }
                     } else {
-                        items(uiState.waterSupplies, key = { it.id }) { supply ->
-                            WaterReserveCard(
-                                supply = supply,
-                                onMarkRotated = { onMarkWaterRotated(supply.id) },
-                                onEdit = {
-                                    editingWater = supply
-                                    showWaterDialog = true
-                                },
-                                onDelete = { onDeleteWater(supply.id) }
-                            )
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(bottom = 84.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            if (uiState.waterSupplies.isEmpty()) {
+                                item {
+                                    EmptyPantryCard(
+                                        message = "No water reserves logged yet. Tap + to track jugs, bottles, or drums."
+                                    )
+                                }
+                            } else {
+                                items(uiState.waterSupplies, key = { it.id }) { supply ->
+                                    WaterReserveCard(
+                                        supply = supply,
+                                        onMarkRotated = { onMarkWaterRotated(supply.id) },
+                                        onEdit = {
+                                            editingWater = supply
+                                            showWaterDialog = true
+                                        },
+                                        onDelete = { onDeleteWater(supply.id) }
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -314,6 +356,24 @@ fun PantryScreen(
 }
 
 @Composable
+private fun EmptyPantryCard(message: String) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Box(modifier = Modifier.padding(24.dp)) {
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
 private fun FoodInventoryCard(
     item: FoodItem,
     onDecrement: () -> Unit,
@@ -325,10 +385,10 @@ private fun FoodInventoryCard(
     val status = item.expiryStatus()
     val days = item.daysUntilExpiry()
     val (badgeBg, badgeFg) = when (status) {
-        ExpiryStatus.EXPIRED -> Crimson100 to Crimson700
+        ExpiryStatus.EXPIRED -> Terracotta100 to Terracotta700
         ExpiryStatus.EXPIRING_SOON -> Amber100 to Amber700
-        ExpiryStatus.ROTATE_NEXT -> Amber100.copy(alpha = 0.65f) to Amber700
-        ExpiryStatus.FRESH -> Forest100 to Forest700
+        ExpiryStatus.ROTATE_NEXT -> Cream100 to Amber700
+        ExpiryStatus.FRESH -> Fresh100 to Forest800
     }
     val expiryLabel = when {
         days < 0 -> "Expired"
@@ -338,32 +398,47 @@ private fun FoodInventoryCard(
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
+                verticalAlignment = Alignment.CenterVertically
             ) {
+                FoodCategoryIllustration(category = item.category, size = 54.dp)
+                Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = item.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = item.name,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        StatusBadge(text = expiryLabel, containerColor = badgeBg, contentColor = badgeFg)
+                    }
+                    Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = "${item.category.label} • ${item.location.label}",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
-                StatusBadge(text = expiryLabel, containerColor = badgeBg, contentColor = badgeFg)
             }
 
             if (item.notes.isNotBlank()) {
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = item.notes,
                     style = MaterialTheme.typography.bodyMedium,
@@ -382,7 +457,7 @@ private fun FoodInventoryCard(
                     Text(
                         text = "${formatQty(item.quantity)} ${item.unit}",
                         style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary
+                        color = Forest800
                     )
                     Text(
                         text = "${nf.format(item.totalCalories)} kcal total",
@@ -391,21 +466,39 @@ private fun FoodInventoryCard(
                     )
                 }
 
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onDecrement, modifier = Modifier.size(34.dp)) {
-                        Icon(Icons.Rounded.Remove, contentDescription = "Decrease quantity")
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    FilledTonalIconButton(
+                        onClick = onDecrement,
+                        modifier = Modifier.size(34.dp),
+                        colors = IconButtonDefaults.filledTonalIconButtonColors(
+                            containerColor = Cream100,
+                            contentColor = Forest800
+                        )
+                    ) {
+                        Icon(Icons.Rounded.Remove, contentDescription = "Decrease quantity", modifier = Modifier.size(18.dp))
                     }
-                    IconButton(onClick = onIncrement, modifier = Modifier.size(34.dp)) {
-                        Icon(Icons.Rounded.Add, contentDescription = "Increase quantity")
+                    FilledTonalIconButton(
+                        onClick = onIncrement,
+                        modifier = Modifier.size(34.dp),
+                        colors = IconButtonDefaults.filledTonalIconButtonColors(
+                            containerColor = Fresh100,
+                            contentColor = Forest800
+                        )
+                    ) {
+                        Icon(Icons.Rounded.Add, contentDescription = "Increase quantity", modifier = Modifier.size(18.dp))
                     }
                     IconButton(onClick = onEdit, modifier = Modifier.size(34.dp)) {
-                        Icon(Icons.Rounded.Edit, contentDescription = "Edit item")
+                        Icon(Icons.Rounded.Edit, contentDescription = "Edit item", modifier = Modifier.size(18.dp))
                     }
                     IconButton(onClick = onDelete, modifier = Modifier.size(34.dp)) {
                         Icon(
                             Icons.Rounded.DeleteOutline,
                             contentDescription = "Delete item",
-                            tint = Crimson700
+                            tint = Terracotta700,
+                            modifier = Modifier.size(19.dp)
                         )
                     }
                 }
@@ -426,35 +519,31 @@ private fun WaterReserveCard(
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.WaterDrop,
-                        contentDescription = null,
-                        tint = Water700,
-                        modifier = Modifier.size(24.dp)
+                WaterReserveIllustration(needsRotation = needsRotation, size = 54.dp)
+                Spacer(modifier = Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = supply.label,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Column {
-                        Text(text = supply.label, style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            text = "${supply.containerType.label} • ${String.format(Locale.US, "%.1f", supply.liters)} L",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                    Text(
+                        text = "${supply.containerType.label} • ${String.format(Locale.US, "%.1f", supply.liters)} L",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
+                Spacer(modifier = Modifier.width(8.dp))
                 StatusBadge(
                     text = if (needsRotation) "Rotate (${months}m)" else "Fresh (${months}m)",
                     containerColor = if (needsRotation) Amber100 else Water100,
@@ -474,13 +563,14 @@ private fun WaterReserveCard(
                 }
                 Row {
                     IconButton(onClick = onEdit, modifier = Modifier.size(34.dp)) {
-                        Icon(Icons.Rounded.Edit, contentDescription = "Edit water supply")
+                        Icon(Icons.Rounded.Edit, contentDescription = "Edit water supply", modifier = Modifier.size(18.dp))
                     }
                     IconButton(onClick = onDelete, modifier = Modifier.size(34.dp)) {
                         Icon(
                             Icons.Rounded.DeleteOutline,
                             contentDescription = "Delete water supply",
-                            tint = Crimson700
+                            tint = Terracotta700,
+                            modifier = Modifier.size(19.dp)
                         )
                     }
                 }
@@ -511,6 +601,8 @@ private fun FoodItemDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(26.dp),
+        containerColor = MaterialTheme.colorScheme.surface,
         title = { Text(if (initial == null) "Add Food Item" else "Edit Food Item") },
         text = {
             Column(
@@ -522,6 +614,7 @@ private fun FoodItemDialog(
                     onValueChange = { name = it },
                     label = { Text("Item Name") },
                     singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -531,6 +624,7 @@ private fun FoodItemDialog(
                         label = { Text("Quantity") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
+                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.weight(1f)
                     )
                     OutlinedTextField(
@@ -538,6 +632,7 @@ private fun FoodItemDialog(
                         onValueChange = { unit = it },
                         label = { Text("Unit") },
                         singleLine = true,
+                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -548,6 +643,7 @@ private fun FoodItemDialog(
                         label = { Text("kcal / unit") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
+                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.weight(1f)
                     )
                     OutlinedTextField(
@@ -555,6 +651,7 @@ private fun FoodItemDialog(
                         onValueChange = { expiryIso = it },
                         label = { Text("Expiry (YYYY-MM-DD)") },
                         singleLine = true,
+                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.weight(1.2f)
                     )
                 }
@@ -568,6 +665,7 @@ private fun FoodItemDialog(
                         onValueChange = {},
                         readOnly = true,
                         label = { Text("Category") },
+                        shape = RoundedCornerShape(14.dp),
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryExpanded) },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -598,6 +696,7 @@ private fun FoodItemDialog(
                         onValueChange = {},
                         readOnly = true,
                         label = { Text("Storage Location") },
+                        shape = RoundedCornerShape(14.dp),
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = locationExpanded) },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -623,6 +722,7 @@ private fun FoodItemDialog(
                     value = notes,
                     onValueChange = { notes = it },
                     label = { Text("Notes (optional)") },
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -648,7 +748,8 @@ private fun FoodItemDialog(
                         )
                     )
                 },
-                enabled = name.isNotBlank()
+                enabled = name.isNotBlank(),
+                shape = RoundedCornerShape(14.dp)
             ) {
                 Text("Save")
             }
@@ -674,6 +775,8 @@ private fun WaterSupplyDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(26.dp),
+        containerColor = MaterialTheme.colorScheme.surface,
         title = { Text(if (initial == null) "Add Water Reserve" else "Edit Water Reserve") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -682,6 +785,7 @@ private fun WaterSupplyDialog(
                     onValueChange = { label = it },
                     label = { Text("Container Label") },
                     singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
@@ -690,6 +794,7 @@ private fun WaterSupplyDialog(
                     label = { Text("Volume (Liters)") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
                 ExposedDropdownMenuBox(
@@ -701,6 +806,7 @@ private fun WaterSupplyDialog(
                         onValueChange = {},
                         readOnly = true,
                         label = { Text("Container Type") },
+                        shape = RoundedCornerShape(14.dp),
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = containerExpanded) },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -726,6 +832,7 @@ private fun WaterSupplyDialog(
                     onValueChange = { lastRotated = it },
                     label = { Text("Last Rotated (YYYY-MM-DD)") },
                     singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -747,7 +854,8 @@ private fun WaterSupplyDialog(
                         )
                     )
                 },
-                enabled = label.isNotBlank()
+                enabled = label.isNotBlank(),
+                shape = RoundedCornerShape(14.dp)
             ) {
                 Text("Save")
             }

@@ -2,6 +2,7 @@ package com.foodprep.app.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -35,30 +36,33 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.foodprep.app.ui.theme.Amber600
-import com.foodprep.app.ui.theme.Crimson700
-import com.foodprep.app.ui.theme.Forest500
+import com.foodprep.app.ui.theme.Amber500
+import com.foodprep.app.ui.theme.Fresh400
+import com.foodprep.app.ui.theme.Terracotta700
+
+/** Max content width so phones, foldables, and tablets all look balanced and intentional. */
+val MaxContentWidth: Dp = 720.dp
 
 @Composable
 fun ReadinessRing(
     score: Int,
     label: String,
     modifier: Modifier = Modifier,
-    size: Dp = 132.dp,
+    size: Dp = 126.dp,
     strokeWidth: Dp = 12.dp
 ) {
     val progressTarget = (score / 100f).coerceIn(0f, 1f)
     val animatedProgress by animateFloatAsState(
         targetValue = progressTarget,
-        animationSpec = tween(durationMillis = 700),
+        animationSpec = tween(durationMillis = 750),
         label = "readinessRing"
     )
     val ringColor = when {
-        score >= 75 -> Forest500
-        score >= 45 -> Amber600
-        else -> Crimson700
+        score >= 70 -> Fresh400
+        score >= 40 -> Amber500
+        else -> Terracotta700
     }
-    val trackColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.18f)
+    val trackColor = Color.White.copy(alpha = 0.18f)
 
     Box(modifier = modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(modifier = Modifier.size(size)) {
@@ -82,12 +86,12 @@ fun ReadinessRing(
             Text(
                 text = "$score%",
                 style = MaterialTheme.typography.displaySmall,
-                color = MaterialTheme.colorScheme.onPrimary
+                color = Color.White
             )
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f)
+                color = Color.White.copy(alpha = 0.88f)
             )
         }
     }
@@ -124,14 +128,22 @@ fun MetricProgressCard(
     subtitle: String,
     progressPercent: Int,
     accentColor: Color,
+    softBgColor: Color,
     icon: ImageVector,
     modifier: Modifier = Modifier
 ) {
+    val animatedProgress by animateFloatAsState(
+        targetValue = (progressPercent / 100f).coerceIn(0f, 1f),
+        animationSpec = tween(durationMillis = 650),
+        label = "metricProgress"
+    )
+
     Card(
         modifier = modifier,
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -141,34 +153,38 @@ fun MetricProgressCard(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(36.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(accentColor.copy(alpha = 0.14f)),
+                        .size(40.dp)
+                        .clip(RoundedCornerShape(13.dp))
+                        .background(softBgColor),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = icon,
                         contentDescription = null,
                         tint = accentColor,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(21.dp)
                     )
                 }
-                Text(
+                StatusBadge(
                     text = "$progressPercent%",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = accentColor
+                    containerColor = softBgColor,
+                    contentColor = accentColor
                 )
             }
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(14.dp))
             Text(
                 text = valueText,
                 style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = title,
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
@@ -178,15 +194,15 @@ fun MetricProgressCard(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             LinearProgressIndicator(
-                progress = { (progressPercent / 100f).coerceIn(0f, 1f) },
+                progress = { animatedProgress },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(7.dp)
+                    .height(8.dp)
                     .clip(RoundedCornerShape(999.dp)),
                 color = accentColor,
-                trackColor = accentColor.copy(alpha = 0.15f)
+                trackColor = softBgColor
             )
         }
     }
@@ -213,7 +229,7 @@ fun SectionHeader(
             Text(
                 text = trailing,
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.secondary
             )
         }
     }

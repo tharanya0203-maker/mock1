@@ -1,8 +1,13 @@
 package com.foodprep.app.ui.screens.checklist
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -12,6 +17,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -25,12 +32,14 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -38,6 +47,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -51,7 +61,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.foodprep.app.domain.model.ChecklistCategory
-import com.foodprep.app.ui.theme.Crimson700
+import com.foodprep.app.ui.components.ChecklistCategoryBadge
+import com.foodprep.app.ui.components.MaxContentWidth
+import com.foodprep.app.ui.theme.Forest800
+import com.foodprep.app.ui.theme.Fresh100
+import com.foodprep.app.ui.theme.Fresh500
+import com.foodprep.app.ui.theme.Terracotta700
+import com.foodprep.app.ui.theme.White
 
 @Composable
 fun ChecklistScreen(
@@ -64,6 +80,11 @@ fun ChecklistScreen(
     modifier: Modifier = Modifier
 ) {
     var showAddDialog by remember { mutableStateOf(false) }
+    val animatedProgress by animateFloatAsState(
+        targetValue = (uiState.progressPercent / 100f).coerceIn(0f, 1f),
+        animationSpec = tween(550),
+        label = "checklistBar"
+    )
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -71,140 +92,193 @@ fun ChecklistScreen(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { showAddDialog = true },
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
+                shape = RoundedCornerShape(18.dp),
+                containerColor = Forest800,
+                contentColor = White
             ) {
                 Icon(Icons.Rounded.Add, contentDescription = "Add checklist task")
             }
         }
     ) { innerPadding ->
-        Column(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .background(MaterialTheme.colorScheme.background)
-                .padding(horizontal = 16.dp)
+                .background(MaterialTheme.colorScheme.background),
+            contentAlignment = Alignment.TopCenter
         ) {
-            Spacer(modifier = Modifier.height(16.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Readiness Checklists",
-                        style = MaterialTheme.typography.headlineSmall
-                    )
-                    Text(
-                        text = "${uiState.completedCount} of ${uiState.totalCount} tasks completed (${uiState.progressPercent}%)",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                IconButton(onClick = onResetDefaults) {
-                    Icon(Icons.Rounded.RestartAlt, contentDescription = "Reset checklist")
-                }
-            }
+            val hPad = if (maxWidth < 360.dp) 12.dp else 16.dp
 
-            Spacer(modifier = Modifier.height(10.dp))
-
-            LinearProgressIndicator(
-                progress = { (uiState.progressPercent / 100f).coerceIn(0f, 1f) },
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(9.dp)
-                    .clip(RoundedCornerShape(999.dp))
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    .widthIn(max = MaxContentWidth)
+                    .fillMaxSize()
+                    .padding(horizontal = hPad)
             ) {
-                FilterChip(
-                    selected = uiState.selectedCategory == null,
-                    onClick = { onSelectCategory(null) },
-                    label = { Text("All") }
-                )
-                ChecklistCategory.entries.forEach { category ->
-                    FilterChip(
-                        selected = uiState.selectedCategory == category,
-                        onClick = {
-                            onSelectCategory(if (uiState.selectedCategory == category) null else category)
-                        },
-                        label = { Text(category.label) }
-                    )
+                Spacer(modifier = Modifier.height(16.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Readiness Checklists",
+                            style = MaterialTheme.typography.headlineSmall
+                        )
+                        Text(
+                            text = "Practical steps for calm, prepared emergencies",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    IconButton(onClick = onResetDefaults) {
+                        Icon(Icons.Rounded.RestartAlt, contentDescription = "Reset checklist")
+                    }
                 }
-            }
 
-            Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
-            LazyColumn(
-                modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(bottom = 84.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                items(uiState.items, key = { it.id }) { item ->
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                    ) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
                         Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Overall Completion",
+                                style = MaterialTheme.typography.titleSmall
+                            )
+                            Text(
+                                text = "${uiState.completedCount}/${uiState.totalCount} • ${uiState.progressPercent}%",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = Forest800
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(10.dp))
+                        LinearProgressIndicator(
+                            progress = { animatedProgress },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 8.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.Top
-                        ) {
-                            Checkbox(
-                                checked = item.isCompleted,
-                                onCheckedChange = { onToggleItem(item.id) }
+                                .height(9.dp)
+                                .clip(RoundedCornerShape(999.dp)),
+                            color = Fresh500,
+                            trackColor = Fresh100
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    FilterChip(
+                        selected = uiState.selectedCategory == null,
+                        onClick = { onSelectCategory(null) },
+                        label = { Text("All") },
+                        shape = RoundedCornerShape(999.dp),
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = Fresh100,
+                            selectedLabelColor = Forest800
+                        )
+                    )
+                    ChecklistCategory.entries.forEach { category ->
+                        FilterChip(
+                            selected = uiState.selectedCategory == category,
+                            onClick = {
+                                onSelectCategory(if (uiState.selectedCategory == category) null else category)
+                            },
+                            label = { Text(category.label) },
+                            shape = RoundedCornerShape(999.dp),
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = Fresh100,
+                                selectedLabelColor = Forest800
                             )
-                            Column(
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(bottom = 84.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    items(uiState.items, key = { it.id }) { item ->
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onToggleItem(item.id) },
+                            shape = RoundedCornerShape(20.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (item.isCompleted) {
+                                    Fresh100.copy(alpha = 0.55f)
+                                } else {
+                                    MaterialTheme.colorScheme.surface
+                                }
+                            ),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                        ) {
+                            Row(
                                 modifier = Modifier
-                                    .weight(1f)
-                                    .padding(top = 8.dp, end = 6.dp)
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    text = item.title,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    textDecoration = if (item.isCompleted) TextDecoration.LineThrough else null,
-                                    color = if (item.isCompleted) {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurface
-                                    }
-                                )
-                                if (item.detail.isNotBlank()) {
-                                    Spacer(modifier = Modifier.height(2.dp))
+                                ChecklistCategoryBadge(category = item.category, size = 38.dp)
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = item.detail,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        text = item.title,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        textDecoration = if (item.isCompleted) TextDecoration.LineThrough else null,
+                                        color = if (item.isCompleted) {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurface
+                                        }
                                     )
+                                    if (item.detail.isNotBlank()) {
+                                        Spacer(modifier = Modifier.height(2.dp))
+                                        Text(
+                                            text = item.detail,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
                                 }
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = item.category.label,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.primary
+                                if (item.isCustom) {
+                                    IconButton(
+                                        onClick = { onDeleteItem(item.id) },
+                                        modifier = Modifier.size(34.dp)
+                                    ) {
+                                        Icon(
+                                            Icons.Rounded.DeleteOutline,
+                                            contentDescription = "Delete custom task",
+                                            tint = Terracotta700,
+                                            modifier = Modifier.size(19.dp)
+                                        )
+                                    }
+                                }
+                                Checkbox(
+                                    checked = item.isCompleted,
+                                    onCheckedChange = { onToggleItem(item.id) },
+                                    colors = CheckboxDefaults.colors(
+                                        checkedColor = Fresh500,
+                                        checkmarkColor = White
+                                    )
                                 )
-                            }
-                            if (item.isCustom) {
-                                IconButton(
-                                    onClick = { onDeleteItem(item.id) },
-                                    modifier = Modifier.size(34.dp)
-                                ) {
-                                    Icon(
-                                        Icons.Rounded.DeleteOutline,
-                                        contentDescription = "Delete custom task",
-                                        tint = Crimson700
-                                    )
-                                }
                             }
                         }
                     }
@@ -237,6 +311,8 @@ private fun AddChecklistDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(26.dp),
+        containerColor = MaterialTheme.colorScheme.surface,
         title = { Text("Add Custom Task") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -245,12 +321,14 @@ private fun AddChecklistDialog(
                     onValueChange = { title = it },
                     label = { Text("Task Title") },
                     singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = detail,
                     onValueChange = { detail = it },
                     label = { Text("Details (optional)") },
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
                 ExposedDropdownMenuBox(
@@ -262,6 +340,7 @@ private fun AddChecklistDialog(
                         onValueChange = {},
                         readOnly = true,
                         label = { Text("Category") },
+                        shape = RoundedCornerShape(14.dp),
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -287,7 +366,8 @@ private fun AddChecklistDialog(
         confirmButton = {
             Button(
                 onClick = { onAdd(title, detail, category) },
-                enabled = title.isNotBlank()
+                enabled = title.isNotBlank(),
+                shape = RoundedCornerShape(14.dp)
             ) {
                 Text("Add")
             }

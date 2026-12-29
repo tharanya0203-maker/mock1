@@ -3,23 +3,22 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Shield silhouette -->
+    <!-- Rounded shield emblem -->
     <path
-        android:fillColor="#2D6A4F"
-        android:pathData="M54,20 L80,30 L80,53 C80,69.5 68.5,82.5 54,88 C39.5,82.5 28,69.5 28,53 L28,30 Z" />
-    <!-- Inner shield border -->
+        android:fillColor="#246144"
+        android:pathData="M54,19 L81,29 L81,53 C81,70 69,83 54,89 C39,83 27,70 27,53 L27,29 Z" />
     <path
-        android:fillColor="#40916C"
-        android:pathData="M54,25 L75,33.2 L75,52.5 C75,66.2 65.5,77.2 54,82 C42.5,77.2 33,66.2 33,52.5 L33,33.2 Z" />
-    <!-- Pantry jar / leaf emblem -->
+        android:fillColor="#39A96B"
+        android:pathData="M54,25 L75,33 L75,52.5 C75,66.5 65.5,77.2 54,82 C42.5,77.2 33,66.5 33,52.5 L33,33 Z" />
+    <!-- Pantry jar in warm cream -->
     <path
-        android:fillColor="#F59E0B"
-        android:pathData="M45,38 L63,38 L63,43 L45,43 Z" />
+        android:fillColor="#E99A2E"
+        android:pathData="M45,38 L63,38 C64.2,38 65,38.8 65,40 L65,43 L43,43 L43,40 C43,38.8 43.8,38 45,38 Z" />
     <path
-        android:fillColor="#FEF3C7"
-        android:pathData="M43,45 L65,45 C67.2,45 69,46.8 69,49 L69,66 C69,69.3 66.3,72 63,72 L45,72 C41.7,72 39,69.3 39,66 L39,49 C39,46.8 40.8,45 43,45 Z" />
-    <!-- Check mark inside jar -->
+        android:fillColor="#FCF9F2"
+        android:pathData="M42,45 L66,45 C68.2,45 70,46.8 70,49 L70,66 C70,69.3 67.3,72 64,72 L44,72 C40.7,72 38,69.3 38,66 L38,49 C38,46.8 39.8,45 42,45 Z" />
+    <!-- Fresh leaf check emblem -->
     <path
-        android:fillColor="#1B4332"
-        android:pathData="M47.5,58.5 L51.8,62.8 L60.8,52.8 L63.2,55 L51.8,67.5 L45.1,60.9 Z" />
+        android:fillColor="#1B4D36"
+        android:pathData="M47,58.5 L51.5,63 L61,52.5 L63.6,54.9 L51.5,68 L44.5,61 Z" />
 </vector>

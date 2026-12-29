@@ -1,6 +1,6 @@
 <resources>
-    <color name="ic_launcher_background">#1B4332</color>
-    <color name="brand_primary">#1B4332</color>
-    <color name="brand_secondary">#D97706</color>
-    <color name="brand_surface">#F4F7F4</color>
+    <color name="ic_launcher_background">#1B4D36</color>
+    <color name="brand_primary">#1B4D36</color>
+    <color name="brand_secondary">#39A96B</color>
+    <color name="brand_surface">#FCF9F2</color>
 </resources>
