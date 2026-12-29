@@ -78,7 +78,7 @@ fun FoodPrepLogo(
     ) {
         Image(
             painter = painterResource(id = R.drawable.foodprep_logo),
-            contentDescription = "FoodPrep logo",
+            contentDescription = "Foodies logo",
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize()
         )
