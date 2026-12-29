@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">FoodPrep</string>
     <string name="app_full_title">FoodPrep — Emergency Food Preparation &amp; Readiness</string>
-    <string name="nav_readiness">Readiness</string>
+    <string name="nav_readiness">Home</string>
     <string name="nav_pantry">Pantry</string>
     <string name="nav_calculator">Plan</string>
     <string name="nav_checklist">Checklists</string>

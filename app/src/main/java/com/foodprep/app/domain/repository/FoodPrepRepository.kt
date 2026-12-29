@@ -17,6 +17,7 @@ interface FoodPrepRepository {
     suspend fun upsertFoodItem(item: FoodItem)
     suspend fun deleteFoodItem(id: String)
     suspend fun adjustFoodQuantity(id: String, delta: Double)
+    suspend fun toggleFoodFavorite(id: String)
 
     suspend fun upsertWaterSupply(supply: WaterSupply)
     suspend fun deleteWaterSupply(id: String)

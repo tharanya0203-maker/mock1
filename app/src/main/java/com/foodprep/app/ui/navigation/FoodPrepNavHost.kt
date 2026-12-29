@@ -31,8 +31,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,6 +52,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.foodprep.app.di.AppContainer
+import com.foodprep.app.domain.model.FoodCategory
 import com.foodprep.app.ui.components.MaxContentWidth
 import com.foodprep.app.ui.screens.calculator.CalculatorScreen
 import com.foodprep.app.ui.screens.calculator.CalculatorViewModel
@@ -70,6 +74,11 @@ fun FoodPrepNavHost(
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+
+    // One-shot deep-link filter state passed from Home Dashboard to Pantry
+    var pendingPantryCategory by remember { mutableStateOf<FoodCategory?>(null) }
+    var pendingOpenWaterTab by remember { mutableStateOf(false) }
+    var hasPendingCategory by remember { mutableStateOf(false) }
 
     val navigateToDestination: (FoodPrepDestination) -> Unit = { dest ->
         navController.navigate(dest.route) {
@@ -122,9 +131,29 @@ fun FoodPrepNavHost(
                 val uiState by vm.uiState.collectAsStateWithLifecycle()
                 DashboardScreen(
                     uiState = uiState,
-                    onOpenPantry = { navigateToDestination(FoodPrepDestination.PANTRY) },
+                    onSearchChange = vm::updateSearch,
+                    onToggleFavorite = vm::toggleFavorite,
+                    onAdjustFoodQty = vm::adjustFoodQuantity,
+                    onOpenPantry = {
+                        pendingOpenWaterTab = false
+                        pendingPantryCategory = null
+                        hasPendingCategory = true
+                        navigateToDestination(FoodPrepDestination.PANTRY)
+                    },
+                    onOpenPantryCategory = { category ->
+                        pendingOpenWaterTab = false
+                        pendingPantryCategory = category
+                        hasPendingCategory = true
+                        navigateToDestination(FoodPrepDestination.PANTRY)
+                    },
+                    onOpenWaterReserve = {
+                        pendingOpenWaterTab = true
+                        hasPendingCategory = false
+                        navigateToDestination(FoodPrepDestination.PANTRY)
+                    },
                     onOpenCalculator = { navigateToDestination(FoodPrepDestination.CALCULATOR) },
-                    onOpenChecklist = { navigateToDestination(FoodPrepDestination.CHECKLIST) }
+                    onOpenChecklist = { navigateToDestination(FoodPrepDestination.CHECKLIST) },
+                    onOpenGuides = { navigateToDestination(FoodPrepDestination.GUIDES) }
                 )
             }
 
@@ -132,6 +161,16 @@ fun FoodPrepNavHost(
                 val vm: PantryViewModel = viewModel(
                     factory = PantryViewModel.factory(appContainer.repository)
                 )
+                LaunchedEffect(pendingOpenWaterTab, hasPendingCategory, pendingPantryCategory) {
+                    if (pendingOpenWaterTab) {
+                        vm.openWaterTab()
+                        pendingOpenWaterTab = false
+                    } else if (hasPendingCategory) {
+                        vm.openFoodCategory(pendingPantryCategory)
+                        hasPendingCategory = false
+                        pendingPantryCategory = null
+                    }
+                }
                 val uiState by vm.uiState.collectAsStateWithLifecycle()
                 PantryScreen(
                     uiState = uiState,
@@ -140,6 +179,7 @@ fun FoodPrepNavHost(
                     onSelectCategory = vm::selectCategory,
                     onUpsertFood = vm::upsertFoodItem,
                     onAdjustFoodQty = vm::adjustFoodQuantity,
+                    onToggleFavorite = vm::toggleFavorite,
                     onDeleteFood = vm::deleteFoodItem,
                     onUpsertWater = vm::upsertWaterSupply,
                     onMarkWaterRotated = vm::markWaterRotated,

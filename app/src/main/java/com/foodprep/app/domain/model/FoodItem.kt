@@ -38,7 +38,8 @@ data class FoodItem(
     val caloriesPerUnit: Int,
     val expiryDateIso: String,
     val location: StorageLocation,
-    val notes: String = ""
+    val notes: String = "",
+    val isFavorite: Boolean = false
 ) {
     val totalCalories: Int
         get() = (quantity * caloriesPerUnit).toInt()

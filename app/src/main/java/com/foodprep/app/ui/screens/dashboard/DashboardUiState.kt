@@ -1,5 +1,7 @@
 package com.foodprep.app.ui.screens.dashboard
 
+import com.foodprep.app.domain.model.EmergencyGuide
+import com.foodprep.app.domain.model.FoodCategory
 import com.foodprep.app.domain.model.FoodItem
 import com.foodprep.app.domain.model.HouseholdProfile
 import com.foodprep.app.domain.model.ReadinessSummary
@@ -25,6 +27,22 @@ data class DashboardUiState(
         totalChecklistCount = 0,
         priorityAlerts = emptyList()
     ),
+    val searchQuery: String = "",
+    val featuredFoods: List<FoodItem> = emptyList(),
+    val favoriteFoods: List<FoodItem> = emptyList(),
+    val categoryCounts: Map<FoodCategory, Int> = emptyMap(),
     val rotationQueue: List<FoodItem> = emptyList(),
+    val guidePreviews: List<EmergencyGuide> = emptyList(),
+    val searchMatchingFoods: List<FoodItem> = emptyList(),
+    val searchMatchingCategories: List<FoodCategory> = emptyList(),
+    val searchMatchingGuides: List<EmergencyGuide> = emptyList(),
     val isLoading: Boolean = true
-)
+) {
+    val isSearching: Boolean
+        get() = searchQuery.isNotBlank()
+
+    val hasSearchResults: Boolean
+        get() = searchMatchingFoods.isNotEmpty() ||
+            searchMatchingCategories.isNotEmpty() ||
+            searchMatchingGuides.isNotEmpty()
+}

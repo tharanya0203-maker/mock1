@@ -33,6 +33,8 @@ import androidx.compose.material.icons.rounded.Autorenew
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.AlertDialog
@@ -106,6 +108,7 @@ fun PantryScreen(
     onSelectCategory: (FoodCategory?) -> Unit,
     onUpsertFood: (FoodItem) -> Unit,
     onAdjustFoodQty: (String, Double) -> Unit,
+    onToggleFavorite: (String) -> Unit,
     onDeleteFood: (String) -> Unit,
     onUpsertWater: (WaterSupply) -> Unit,
     onMarkWaterRotated: (String) -> Unit,
@@ -290,6 +293,7 @@ fun PantryScreen(
                                             item = item,
                                             onDecrement = { onAdjustFoodQty(item.id, -1.0) },
                                             onIncrement = { onAdjustFoodQty(item.id, 1.0) },
+                                            onToggleFavorite = { onToggleFavorite(item.id) },
                                             onEdit = {
                                                 editingFood = item
                                                 showFoodDialog = true
@@ -378,6 +382,7 @@ private fun FoodInventoryCard(
     item: FoodItem,
     onDecrement: () -> Unit,
     onIncrement: () -> Unit,
+    onToggleFavorite: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
@@ -468,8 +473,16 @@ private fun FoodInventoryCard(
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
+                    IconButton(onClick = onToggleFavorite, modifier = Modifier.size(34.dp)) {
+                        Icon(
+                            imageVector = if (item.isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                            contentDescription = if (item.isFavorite) "Remove favorite" else "Save favorite",
+                            tint = if (item.isFavorite) Terracotta700 else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
                     FilledTonalIconButton(
                         onClick = onDecrement,
                         modifier = Modifier.size(34.dp),

@@ -67,12 +67,25 @@ class PantryViewModel(
         selectedCategory.value = category
     }
 
+    fun openFoodCategory(category: FoodCategory?) {
+        activeTab.value = PantryTab.FOOD
+        selectedCategory.value = category
+    }
+
+    fun openWaterTab() {
+        activeTab.value = PantryTab.WATER
+    }
+
     fun upsertFoodItem(item: FoodItem) {
         viewModelScope.launch { repository.upsertFoodItem(item) }
     }
 
     fun adjustFoodQuantity(id: String, delta: Double) {
         viewModelScope.launch { repository.adjustFoodQuantity(id, delta) }
+    }
+
+    fun toggleFavorite(id: String) {
+        viewModelScope.launch { repository.toggleFoodFavorite(id) }
     }
 
     fun deleteFoodItem(id: String) {

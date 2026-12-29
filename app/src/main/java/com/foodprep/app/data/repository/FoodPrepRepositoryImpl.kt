@@ -51,6 +51,13 @@ class FoodPrepRepositoryImpl(
         localDataSource.saveFoodItems(updated)
     }
 
+    override suspend fun toggleFoodFavorite(id: String) {
+        val updated = localDataSource.foodItems.first().map { item ->
+            if (item.id == id) item.copy(isFavorite = !item.isFavorite) else item
+        }
+        localDataSource.saveFoodItems(updated)
+    }
+
     override suspend fun upsertWaterSupply(supply: WaterSupply) {
         val current = localDataSource.waterSupplies.first().toMutableList()
         val existingIdx = current.indexOfFirst { it.id == supply.id }

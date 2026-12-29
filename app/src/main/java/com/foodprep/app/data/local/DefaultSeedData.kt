@@ -34,7 +34,8 @@ object DefaultSeedData {
             caloriesPerUnit = 3600,
             expiryDateIso = today.plusMonths(24).toString(),
             location = StorageLocation.COOL_PANTRY,
-            notes = "Sealed in airtight container with moisture absorber"
+            notes = "Sealed in airtight container with moisture absorber",
+            isFavorite = true
         ),
         FoodItem(
             id = "food-beans-1",
@@ -56,7 +57,8 @@ object DefaultSeedData {
             caloriesPerUnit = 280,
             expiryDateIso = today.plusMonths(18).toString(),
             location = StorageLocation.CABINET,
-            notes = "No-cook protein; oil adds calories"
+            notes = "No-cook protein; oil adds calories",
+            isFavorite = true
         ),
         FoodItem(
             id = "food-oats-1",
@@ -78,7 +80,8 @@ object DefaultSeedData {
             caloriesPerUnit = 2600,
             expiryDateIso = today.plusMonths(9).toString(),
             location = StorageLocation.GO_BAG,
-            notes = "450g jars, high energy density"
+            notes = "450g jars, high energy density",
+            isFavorite = true
         ),
         FoodItem(
             id = "food-soup-1",
